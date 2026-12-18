@@ -1,0 +1,28 @@
+name: Request an app
+description: Ask for an app to be added to the community store
+labels: [app-request]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: App name
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Project link and licence
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What does it do, and why would Arq owners want it?
+    validations:
+      required: true
+  - type: checkboxes
+    id: maintain
+    attributes:
+      label: Maintenance
+      options:
+        - label: I could maintain the manifest myself

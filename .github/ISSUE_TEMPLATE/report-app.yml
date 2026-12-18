@@ -1,0 +1,30 @@
+name: Report an app
+description: An app is broken or breaks the submission policy
+labels: [app-report]
+body:
+  - type: markdown
+    attributes:
+      value: For vulnerabilities, do not use this form. See SECURITY.md.
+  - type: input
+    id: app
+    attributes:
+      label: App id and version
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - It does not install or start
+        - It stopped working after an update
+        - It breaks the submission policy
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+    validations:
+      required: true

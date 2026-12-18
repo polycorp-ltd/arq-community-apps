@@ -1,0 +1,40 @@
+{
+  "apiVersion": "arq.app/v1",
+  "id": "example-notes",
+  "tier": "catalog",
+  "version": "1.4.2-1",
+  "author": "Example Maintainer <@example-maintainer>",
+  "store": {
+    "name": "Example Notes",
+    "tagline": "Simple self-hosted notes",
+    "description": "A small notes app with markdown support.",
+    "category": "productivity",
+    "pricing": "free",
+    "requires": { "memory_mb": 256, "disk_gb": 1 }
+  },
+  "secrets": {
+    "session-key": { "generate": { "bytes": 32, "encoding": "hex" } }
+  },
+  "authMode": "app-native",
+  "expose": { "subdomain": "notes", "port": 8080 },
+  "services": {
+    "app": {
+      "image": "ghcr.io/example/notes@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "user": "1000:1000",
+      "ports": [{ "host": 8080, "container": 8080, "protocol": "tcp" }],
+      "volumes": [
+        { "type": "bind", "source": "/var/lib/arq/apps/example-notes/data", "target": "/data" }
+      ],
+      "resources": { "memory_mb": 512 },
+      "env": {
+        "SESSION_KEY": { "secret": "session-key" },
+        "TZ": { "fromNode": "timezone" },
+        "LOG_LEVEL": "info"
+      },
+      "health": {
+        "probe": { "kind": "http", "url": "http://127.0.0.1:8080/health", "expect_status": 200 },
+        "timeout_secs": 120
+      }
+    }
+  }
+}
