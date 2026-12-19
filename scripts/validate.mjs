@@ -56,6 +56,13 @@ export function validateManifest(manifest, folderName) {
     errors.push('expose takes exactly one of subdomain or apex');
   }
 
+  if (manifest.oidcClient && manifest.authMode !== 'arq-oidc') {
+    errors.push('oidcClient needs authMode "arq-oidc"');
+  }
+  if (manifest.authMode === 'arq-oidc' && !manifest.oidcClient) {
+    errors.push('authMode "arq-oidc" needs oidcClient');
+  }
+
   const declared = new Set(Object.keys(manifest.secrets ?? {}));
   if (Object.keys(manifest.services).length === 0) errors.push('at least one service is required');
 
@@ -69,6 +76,9 @@ export function validateManifest(manifest, folderName) {
     for (const [k, v] of Object.entries(svc.env ?? {})) {
       if (v && typeof v === 'object' && 'secret' in v && !declared.has(v.secret)) {
         errors.push(`${at}: env ${k} references undeclared secret "${v.secret}"`);
+      }
+      if (v && typeof v === 'object' && 'fromOidc' in v && !manifest.oidcClient) {
+        errors.push(`${at}: env ${k} uses fromOidc without oidcClient`);
       }
     }
     for (const vol of svc.volumes ?? []) {

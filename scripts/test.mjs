@@ -9,6 +9,7 @@ const run = dir =>
 const pass = run('apps/example-notes');
 for (const [dir, reason] of [
   ['test/fixtures/other-app-folder', 'must be your app'],
+  ['test/fixtures/sign-in-without-client', 'fromOidc without oidcClient'],
 ]) {
   const res = run(dir);
   if (res.status === 0 || !res.stderr.includes(reason)) {

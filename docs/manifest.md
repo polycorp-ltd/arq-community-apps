@@ -17,7 +17,8 @@ are rejected.
 | `store` | yes | How the app looks in the store (below). |
 | `services` | yes | One entry per container (below). |
 | `secrets` | no | Generated secrets (below). |
-| `authMode` | no | `app-native` (the app has its own login) or `public`. |
+| `authMode` | no | `app-native` (the app has its own login), `public`, or `arq-oidc` (people sign in with their Arq account; needs `oidcClient`). |
+| `oidcClient` | no | Sign in with Arq (below). Only with `authMode: "arq-oidc"`. |
 | `expose` | no | Make the app reachable on its own address (below). |
 
 Fields not described on this page are rejected.
@@ -55,6 +56,44 @@ An object of service name to definition. Fields:
 Each entry is `{ "generate": { "bytes": 16-256, "encoding": "base64" | "hex" } }`.
 The value is generated on the customer's box and handed to the container
 through `env`. Never put a real secret in a manifest.
+
+## Sign in with Arq
+
+If your app supports OpenID Connect and reads its settings from environment
+variables, people can sign in to it with their Arq account. Set
+`authMode: "arq-oidc"`, declare `oidcClient`, and pass the four values to the
+container through `env`:
+
+```json
+"authMode": "arq-oidc",
+"oidcClient": {
+  "name": "Example Notes",
+  "redirectUris": ["https://notes.{{SLUG}}.arq.house/auth/callback"]
+},
+"services": {
+  "app": {
+    "env": {
+      "OIDC_ISSUER": { "fromOidc": "issuer" },
+      "OIDC_CLIENT_ID": { "fromOidc": "clientId" },
+      "OIDC_CLIENT_SECRET": { "fromOidc": "clientSecret" },
+      "OIDC_REDIRECT_URI": { "fromOidc": "redirectUri" }
+    }
+  }
+}
+```
+
+- `name` is what people see when they sign in.
+- `redirectUris` are the addresses your app's sign-in callback is served at.
+  Write `{{SLUG}}` where the customer's box name goes; it is filled in on the
+  box. Use your `expose.subdomain`.
+- `issuer` is the OpenID Connect issuer URL. Your app finds the other endpoints
+  from its discovery document.
+- `clientId` and `clientSecret` are your app's credentials. The secret is made
+  on the customer's box; never put one in a manifest.
+- `redirectUri` is the first entry of `redirectUris`, filled in.
+
+Use whatever variable names your app reads. Request the `openid`, `email` and
+`profile` scopes.
 
 ## `expose`
 
