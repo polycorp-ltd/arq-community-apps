@@ -1,0 +1,84 @@
+{
+  "apiVersion": "arq.app/v1",
+  "id": "sonarr",
+  "tier": "catalog",
+  "version": "4.0.20.3014-ls10-1",
+  "author": "Sonarr <@Sonarr>",
+  "store": {
+    "name": "Sonarr",
+    "tagline": "Organise and track your TV library",
+    "description": "Sonarr is a library manager for TV series. It tracks the episodes you have and the ones still to come, and keeps your TV library tidy.",
+    "category": "media",
+    "pricing": "free",
+    "requires": {
+      "memory_mb": 512,
+      "disk_gb": 2
+    }
+  },
+  "secrets": {
+    "api-key": {
+      "generate": {
+        "bytes": 16,
+        "encoding": "hex"
+      }
+    }
+  },
+  "authMode": "app-native",
+  "expose": {
+    "subdomain": "sonarr",
+    "port": 8989
+  },
+  "services": {
+    "app": {
+      "image": "ghcr.io/linuxserver/sonarr@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7",
+      "ports": [
+        {
+          "host": 8989,
+          "container": 8989,
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/var/lib/arq/apps/sonarr/config",
+          "target": "/config"
+        },
+        {
+          "type": "bind",
+          "source": "/mnt/storage/Media",
+          "target": "/data",
+          "write": true,
+          "class": "media"
+        }
+      ],
+      "resources": {
+        "memory_mb": 512
+      },
+      "env": {
+        "PUID": {
+          "fromNode": "appUid"
+        },
+        "PGID": {
+          "fromNode": "appGid"
+        },
+        "TZ": {
+          "fromNode": "timezone"
+        },
+        "SONARR__AUTH__METHOD": "Forms",
+        "SONARR__AUTH__REQUIRED": "Enabled",
+        "SONARR__AUTH__APIKEY": {
+          "secret": "api-key"
+        }
+      },
+      "health": {
+        "probe": {
+          "kind": "http",
+          "url": "http://127.0.0.1:8989/ping",
+          "expect_status": 200
+        },
+        "timeout_secs": 180
+      }
+    }
+  }
+}
