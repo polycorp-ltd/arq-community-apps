@@ -2,7 +2,7 @@
   "apiVersion": "arq.app/v1",
   "id": "sonarr",
   "tier": "catalog",
-  "version": "4.0.20.3014-ls10-1",
+  "version": "4.0.20.3014-ls10-2",
   "author": "Sonarr <@Sonarr>",
   "store": {
     "name": "Sonarr",
@@ -13,14 +13,6 @@
     "requires": {
       "memory_mb": 512,
       "disk_gb": 2
-    }
-  },
-  "secrets": {
-    "api-key": {
-      "generate": {
-        "bytes": 16,
-        "encoding": "hex"
-      }
     }
   },
   "authMode": "app-native",
@@ -47,7 +39,7 @@
         {
           "type": "bind",
           "source": "/mnt/storage/Media",
-          "target": "/data",
+          "target": "/mnt/media1",
           "write": true,
           "class": "media"
         }
@@ -67,9 +59,7 @@
         },
         "SONARR__AUTH__METHOD": "Forms",
         "SONARR__AUTH__REQUIRED": "Enabled",
-        "SONARR__AUTH__APIKEY": {
-          "secret": "api-key"
-        }
+        "SONARR__SERVER__PORT": "8989"
       },
       "health": {
         "probe": {
