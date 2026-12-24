@@ -39,7 +39,7 @@
         {
           "type": "bind",
           "source": "/mnt/storage/Media",
-          "target": "/mnt/media1",
+          "target": "/data",
           "write": true,
           "class": "media"
         }
