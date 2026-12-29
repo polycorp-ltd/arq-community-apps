@@ -31,7 +31,7 @@ from boxes that cannot run it.
 
 ## `services`
 
-An object of service name to definition. Fields:
+An object of service name to definition. Service names are shared by every app on a box, so name them after your app: `<app-id>` for a single service, `<app-id>-<role>` for several. Fields:
 
 - `image` (required): `registry/name@sha256:<64 hex>`. Tags alone are rejected.
 - `command`, `entrypoint`: override the image's start command.
