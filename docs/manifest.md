@@ -31,7 +31,7 @@ from boxes that cannot run it.
 
 ## `services`
 
-An object of service name to definition. Fields:
+An object of service name to definition. Service names are shared by every app on a box, so name them after your app: `<app-id>` for a single service, `<app-id>-<role>` for several. Fields:
 
 - `image` (required): `registry/name@sha256:<64 hex>`. Tags alone are rejected.
 - `command`, `entrypoint`: override the image's start command.
@@ -58,9 +58,13 @@ through `env`. Never put a real secret in a manifest.
 
 ## `expose`
 
-`{ "subdomain": "<name>", "port": <container-facing port on the box>, "lan": true|false }`.
+`{ "subdomain": "<name>", "port": <container-facing port on the box>, "lan": true|false, "embed": true }`.
 `lan: false` opts out of local-network access if your app breaks on a second
 hostname.
+
+`embed: true` lets Arq Home show your app in place instead of in a new tab. Add
+it only if your app works inside a frame: it must not send `X-Frame-Options` or
+a `frame-ancestors` policy that blocks other origins. Test signing in too.
 
 ## Example
 
