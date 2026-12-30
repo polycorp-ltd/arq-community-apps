@@ -438,6 +438,9 @@
         },
         "lan": {
           "type": "boolean"
+        },
+        "embed": {
+          "type": "boolean"
         }
       }
     },
